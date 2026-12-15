@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered agriculture intelligence system for Indian farmers — crop disease detection, weather advice, market prices & fertilizer planning." />
+  <meta name="author" content="Aman Vishwakarma" />
+  <title>AgriAI v1 — Smart Agriculture Intelligence System for Indian Farmers</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preload" href="fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="studio.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18'/%3E%3Cpath fill='white' d='M18 19Q17 7 30 8Q30 20 20 20V29H16V22Q5 22 5 11Q15 11 18 19'/%3E%3C/svg%3E"/>
+</head>
+<body>
+
+<header class="mast">
+  <button class="pill brand nav-item" id="nav-dashboard" data-target="dashboard" aria-label="AgriAI home">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18"/><path fill="white" d="M18 19Q17 7 30 8Q30 20 20 20V29H16V22Q5 22 5 11Q15 11 18 19"/></svg>
+    AgriAI
+  </button>
+  <nav class="pill links" aria-label="Primary">
+    <button data-scroll="my-farm">My farm</button>
+    <button id="hamburger-btn" aria-label="All tools" aria-controls="sidebar" aria-expanded="false"><span>Tools ▾</span><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.5" d="M3 6H21M3 12H21M3 18H21"/></svg></button>
+    <button class="nav-item" id="nav-about" data-target="about">About</button>
+  </nav>
+  <div class="actions">
+    <button class="pill keys" id="open-search" aria-label="Search tools (Ctrl or Command K)" aria-haspopup="dialog"><span>⌘</span> K</button>
+    <button class="pill theme" id="switch-theme" aria-label="Dark theme" aria-pressed="false"></button>
+    <button class="pill listen" id="btn-voice-assistant-orb" aria-label="Kisan Vaani voice assistant"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 9v4m4-8v12m4-15v18m4-13v8m4-6v4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span>Kisan Vaani</span></button>
+  </div>
+  <div id="sidebar-overlay"></div>
+  <nav id="sidebar" aria-label="All tools">
+    <button class="phone-search" id="mobile-search">Search tools ↗</button>
+    <button data-scroll="my-farm">My farm</button>
+    <button data-scroll="tools">All tools</button>
+    <button class="nav-item" data-target="about">About AgriAI</button>
+  </nav>
+</header>
+<dialog id="finder" aria-label="Search AgriAI">
+  <form method="dialog"><b>&gt;</b><input type="search" placeholder="Where to?" aria-label="Search tools" autocomplete="off" autofocus><button aria-label="Close">esc</button></form>
+  <div id="matches"></div>
+  <div class="key-guide">↑ ↓ &nbsp; Move &nbsp; &nbsp; ↵ &nbsp; Open</div>
+</dialog>
+<main class="main-content">
+  <section class="panel active" id="panel-dashboard" aria-label="Dashboard">
+    <div class="intro">
+      <button class="forecast-stamp nav-item" data-target="weather" title="Open weather advisor"><i class="pixel" data-icon="sun"></i><span id="header-weather">Local forecast</span></button>
+      <div class="headline">
+        <h1 aria-label="Know your crops. Plan your harvest.">
+          <span class="line"><span>Know your</span> <span>crops.</span></span>
+          <span class="line"><span>Plan</span> <span>your</span> <span>harvest.</span></span>
+        </h1>
+        <div class="friends" aria-hidden="true"></div>
+      </div>
+      <p>Scan a leaf, check your local weather, and compare mandi prices to plan your next move on the farm.</p>
+      <div class="calls">
+        <button class="pill cta" id="btn-hero-launch-flow">Analyze a crop <svg viewBox="0 0 20 20"><path d="M3 17 17 3M4 3H17V16"/></svg></button>
+        <button class="pill cta" id="btn-hero-sample-flow">Try a demo <svg viewBox="0 0 20 20"><path d="M0 10H19M11 2L19 10L11 18"/></svg></button>
+      </div>
+    </div>
+    <section class="toolbox" id="tools">
+      <h2 class="display-title"><i class="pixel" data-icon="folder"></i>Farm tools<i class="pixel" data-icon="pointer"></i></h2>
+      <p class="caption">06 tools · Keep scrolling</p>
+      <div id="folders"></div>
+    </section>
+    <section class="farm" id="my-farm">
+      <h2 class="display-title"><i class="pixel" data-icon="sun"></i>My farm<i class="pixel" data-icon="plant"></i></h2>
+      <p class="caption" id="header-clock">--:--</p>
+    <!-- Farmer Profile Banner -->
+    <div class="profile-banner" id="profile-banner">
+      <div class="profile-avatar" aria-hidden="true">👨‍🌾</div>
+      <div class="profile-info">
+        <div class="profile-greeting" id="profile-greeting">Good evening, Farmer!</div>
+        <div class="profile-name" id="profile-name-display">Set up your farm profile →</div>
+        <div class="profile-meta" id="profile-meta-display">
+          <span class="profile-chip">📍 Location not set</span>
+          <span class="profile-chip">🌾 Crop not set</span>
+          <span class="profile-chip">🌱 Stage not set</span>
+        </div>
+      </div>
+      <button class="profile-edit-btn" id="profile-edit-btn" aria-label="Edit farm profile">Edit profile ↗</button>
+    </div>
+
+    <!-- Profile Setup Modal (hidden by default) -->
+    <div id="profile-modal" style="display:none;" class="form-card">
+      <h2 class="form-card-title">👨‍🌾 Set Up Your Farm Profile</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="p-farmer-name">Your Name</label>
+          <input class="form-input" id="p-farmer-name" type="text" placeholder="e.g. Kisan Kumar" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-village">Village / Town</label>
+          <input class="form-input" id="p-village" type="text" placeholder="e.g. Sultanpur" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-district">District</label>
+          <input class="form-input" id="p-district" type="text" placeholder="e.g. Varanasi" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-state">State</label>
+          <select class="form-select" id="p-state">
+            <option value="">-- Select State --</option>
+            <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+            <option>Chhattisgarh</option><option>Gujarat</option><option>Haryana</option>
+            <option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option>
+            <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+            <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+            <option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option>
+            <option>Uttarakhand</option><option>West Bengal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-crop">Primary Crop</label>
+          <select class="form-select" id="p-crop">
+            <option value="">-- Select Crop --</option>
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-stage">Crop Stage</label>
+          <select class="form-select" id="p-stage">
+            <option value="">-- Select Stage --</option>
+            <option value="seedling">Seedling / Germination</option>
+            <option value="vegetative">Vegetative Growth</option>
+            <option value="flowering">Flowering</option>
+            <option value="fruiting">Fruiting / Pod Fill</option>
+            <option value="harvest">Ready for Harvest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-soil">Soil Type</label>
+          <select class="form-select" id="p-soil">
+            <option value="">-- Select Soil --</option>
+            <option value="loamy">Loamy (Domat)</option>
+            <option value="clay">Clay / Black (Kali Mitti)</option>
+            <option value="sandy">Sandy (Baluwa)</option>
+            <option value="red">Red Laterite</option>
+            <option value="alluvial">Alluvial (Jalod)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-acres">Farm Size (Acres)</label>
+          <input class="form-input" id="p-acres" type="number" min="0.5" step="0.5" placeholder="e.g. 3" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="profile-save-btn">💾 Save Profile</button>
+    </div>
+
+
+    <!-- Stats Row -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card" style="--card-color: #22c55e">
+        <span class="stat-icon">🌿</span>
+        <div class="stat-label">Crop Health</div>
+        <div class="stat-value" id="stat-health">--</div>
+        <div class="stat-delta" id="stat-health-delta">Scan a leaf for a result</div>
+      </div>
+      <div class="stat-card" style="--card-color: #ef4444">
+        <span class="stat-icon">⚠️</span>
+        <div class="stat-label">Active Alerts</div>
+        <div class="stat-value" id="stat-alerts">0</div>
+        <div class="stat-delta">Disease + Weather risks</div>
+      </div>
+      <div class="stat-card" style="--card-color: #f59e0b">
+        <span class="stat-icon">💰</span>
+        <div class="stat-label">Mandi Price (avg)</div>
+        <div class="stat-value" id="stat-price">₹--</div>
+        <div class="stat-delta" id="stat-price-delta">per quintal</div>
+      </div>
+      <div class="stat-card" style="--card-color: #38bdf8">
+        <span class="stat-icon">🌡️</span>
+        <div class="stat-label">Today's Weather</div>
+        <div class="stat-value" id="stat-temp">--°C</div>
+        <div class="stat-delta" id="stat-weather-desc">Enter weather data</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Grid: Alerts + Market -->
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Farm alerts</span>
+          <span class="tag tag-red" id="alert-count-badge">0 Active</span>
+        </div>
+        <div class="alert-feed" id="alert-feed">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">No alerts yet</div>
+            <div class="empty-desc">Use the AI tools to generate farming alerts and recommendations.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Latest mandi prices</span>
+          <span class="tag tag-amber" id="market-update">Agmarknet</span>
+        </div>
+        <div class="mini-market" id="mini-market">
+          <div class="mini-market-row"><span class="mm-crop"></span><span class="mm-price">—</span><span class="mm-change flat"></span></div>
+          <div class="mini-market-row"><span class="mm-crop"></span><span class="mm-price">—</span><span class="mm-change flat"></span></div>
+          <div class="mini-market-row"><span class="mm-crop"></span><span class="mm-price">—</span><span class="mm-change flat"></span></div>
+          <div class="mini-market-row"><span class="mm-crop"></span><span class="mm-price">—</span><span class="mm-change flat"></span></div>
+          <div class="mini-market-row"><span class="mm-crop"></span><span class="mm-price">—</span><span class="mm-change flat"></span></div>
+        </div>
+      </div>
+    </div>
+
+    </section>
+  </section>
+
+  <!-- ─────────────────────── COMPLETE END-TO-END FLOW PANEL ─────────────────────── -->
+  <section class="panel" id="panel-flow" aria-label="End-to-End AI Flow">
+    <div class="flow-header">
+      <div class="flow-title-row">
+        <div>
+          <h1 class="section-title">Crop analysis <span class="section-badge">5 steps</span></h1>
+          <p class="section-desc">Add your crop, location and a leaf photo for a health assessment, local forecast and recent mandi prices.</p>
+        </div>
+        <div class="flow-actions-top">
+          <button class="btn btn-outline btn-sm" id="btn-flow-quick-demo">Try a demo ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stepper Tracker -->
+    <div class="stepper-wrap" aria-label="Journey Progress">
+      <div class="stepper-step active" id="step-node-1">
+        <div class="step-num">1</div>
+        <div class="step-meta">
+          <span class="step-title">Crop & Location</span>
+          <span class="step-sub">GPS / Manual</span>
+        </div>
+      </div>
+      <div class="stepper-line" id="step-line-1"></div>
+      <div class="stepper-step" id="step-node-2">
+        <div class="step-num">2</div>
+        <div class="step-meta">
+          <span class="step-title">Plant Photo</span>
+          <span class="step-sub">Camera / Upload</span>
+        </div>
+      </div>
+      <div class="stepper-line" id="step-line-2"></div>
+      <div class="stepper-step" id="step-node-3">
+        <div class="step-num">3</div>
+        <div class="step-meta">
+          <span class="step-title">Local data</span>
+          <span class="step-sub">Weather & Mandi</span>
+        </div>
+      </div>
+      <div class="stepper-line" id="step-line-3"></div>
+      <div class="stepper-step" id="step-node-4">
+        <div class="step-num">4</div>
+        <div class="step-meta">
+          <span class="step-title">Analysis</span>
+          <span class="step-sub">Leaf check</span>
+        </div>
+      </div>
+      <div class="stepper-line" id="step-line-4"></div>
+      <div class="stepper-step" id="step-node-5">
+        <div class="step-num">5</div>
+        <div class="step-meta">
+          <span class="step-title">Smart Decision</span>
+          <span class="step-sub">Full Report</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Form Card -->
+    <div class="form-card" id="flow-input-card">
+      <h2 class="form-card-title">1. Crop and farm location</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="flow-crop">Select Crop <span class="req">*</span></label>
+          <select class="form-select" id="flow-crop" required>
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="Rice" selected>🌾 Rice / Paddy (धान)</option>
+              <option value="Wheat">🍞 Wheat (गेहूँ)</option>
+              <option value="Maize">🌽 Maize / Corn (मक्का)</option>
+              <option value="Bajra">🌾 Pearl Millet (Bajra / बाजरा)</option>
+              <option value="Jowar">🌾 Sorghum (Jowar / ज्वार)</option>
+              <option value="Ragi">🌾 Finger Millet (Ragi / रागी)</option>
+              <option value="Barley">🌾 Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="Chana">🫘 Chickpea / Gram (Chana / चना)</option>
+              <option value="Arhar">🫘 Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="Moong">🫘 Green Gram (Moong / मूंग)</option>
+              <option value="Urad">🫘 Black Gram (Urad / उड़द)</option>
+              <option value="Masoor">🫘 Lentil (Masoor / मसूर)</option>
+              <option value="Soybean">🌱 Soybean (सोयाबीन)</option>
+              <option value="Pea">🫛 Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="Mustard">🌼 Mustard (Sarson / सरसों)</option>
+              <option value="Groundnut">🥜 Groundnut (Moongphali / मूंगफली)</option>
+              <option value="Sunflower">🌻 Sunflower (सूरजमुखी)</option>
+              <option value="Sesame">🌱 Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="Cotton">☁️ Cotton (Kapas / कपास)</option>
+              <option value="Sugarcane">🎋 Sugarcane (Ganna / गन्ना)</option>
+              <option value="Jute">🌿 Jute (Patson / पटसन)</option>
+              <option value="Tea">🍵 Tea (Chai / चाय)</option>
+              <option value="Coffee">☕ Coffee (कॉफ़ी)</option>
+              <option value="Tobacco">🍂 Tobacco (तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="Potato">🥔 Potato (Aloo / आलू)</option>
+              <option value="Tomato">🍅 Tomato (Tamatar / टमाटर)</option>
+              <option value="Onion">🧅 Onion (Pyaaz / प्याज)</option>
+              <option value="Garlic">🧄 Garlic (Lahsun / लहसुन)</option>
+              <option value="Chilli">🌶️ Chilli (Mirch / मिर्च)</option>
+              <option value="Ginger">🫚 Ginger (Adrak / अदरक)</option>
+              <option value="Turmeric">🟡 Turmeric (Haldi / हल्दी)</option>
+              <option value="Brinjal">🍆 Brinjal / Eggplant (बैंगन)</option>
+              <option value="Okra">🥬 Okra / Bhindi (भिंडी)</option>
+              <option value="Cauliflower">🥦 Cauliflower (फूलगोभी)</option>
+              <option value="Cabbage">🥬 Cabbage (पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="Mango">🥭 Mango (Aam / आम)</option>
+              <option value="Banana">🍌 Banana (Kela / केला)</option>
+              <option value="Guava">🍐 Guava (Amrood / अमरूद)</option>
+              <option value="Pomegranate">🍎 Pomegranate (Anar / अनार)</option>
+              <option value="Papaya">🍈 Papaya (Papita / पपीता)</option>
+              <option value="Apple">🍎 Apple (Seb / सेब)</option>
+              <option value="Citrus">🍋 Citrus / Lemon (नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="flow-stage">Crop Growth Stage</label>
+          <select class="form-select" id="flow-stage">
+            <option value="Seedling / Germination">🌱 Seedling / Nursery (0-20 days)</option>
+            <option value="Vegetative / Active Growth" selected>🌿 Vegetative Growth (20-50 days)</option>
+            <option value="Tillering / Branching">🌿 Tillering / Branching</option>
+            <option value="Flowering / Booting">🌸 Flowering / Panicle Initiation</option>
+            <option value="Fruit / Grain Filling">🌾 Grain / Pod / Fruit Formation</option>
+            <option value="Maturity / Pre-Harvest">🍂 Ripening / Near Harvest</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="flow-soil">Soil Type</label>
+          <select class="form-select" id="flow-soil">
+            <option value="Alluvial Soil">Alluvial Soil (जलोढ़ मिट्टी) - Gangetic plains</option>
+            <option value="Black Cotton Soil">Black Regur Soil (काली मिट्टी) - Central / West</option>
+            <option value="Red / Laterite Soil">Red / Laterite (लाल मिट्टी) - South / East</option>
+            <option value="Sandy Loam Soil" selected>Sandy Loam (बलुई दोमट मिट्टी)</option>
+            <option value="Clay Loam">Clay Loam (मटियार दोमट)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="label-with-action">
+            <label class="form-label" for="flow-state">Location (State & District) <span class="req">*</span></label>
+            <button type="button" class="btn-text-gps" id="btn-flow-gps" title="Auto-detect via device GPS">
+              <span class="gps-icon">📍</span> Auto-Detect GPS
+            </button>
+          </div>
+          <div class="loc-input-group">
+            <select class="form-select" id="flow-state">
+              <option value="Uttar Pradesh" selected>Uttar Pradesh</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Bihar">Bihar</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Odisha">Odisha</option>
+              <option value="Assam">Assam</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+            </select>
+            <input class="form-input" id="flow-district" type="text" placeholder="District e.g. Varanasi" value="Varanasi" />
+          </div>
+          <div class="gps-status" id="flow-gps-status"></div>
+        </div>
+      </div>
+
+      <!-- Step 2: Plant Image Upload -->
+      <div class="flow-image-section">
+        <div class="section-subtitle-wrap">
+          <h3 class="form-card-title">2. Upload a photo or choose a sample</h3>
+          <span class="sub-hint">Use a clear daylight photo of a single leaf. Check that the detected crop matches yours.</span>
+        </div>
+
+        <div class="upload-container">
+          <!-- Drop Area -->
+          <div class="upload-dropzone" id="flow-dropzone">
+            <input type="file" id="flow-file-input" accept="image/*" class="file-hidden-input" />
+            <div class="drop-content" id="flow-drop-prompt">
+              <div class="drop-icon">📸</div>
+              <div class="drop-title">Add a leaf photo</div>
+              <div class="drop-sub">JPG, PNG, WEBP • Local AI checks leaf photos for supported conditions</div>
+              <div class="drop-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-flow-camera-open">Open camera</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-flow-browse-file">Upload image</button>
+              </div>
+            </div>
+            
+            <!-- Live Preview with AI Vision Canvas Overlay -->
+            <div class="image-preview-box" id="flow-preview-wrap" style="display:none;">
+              <div class="preview-img-container">
+                <img id="flow-preview-img" src="" alt="Uploaded plant symptom preview" />
+                <canvas id="flow-detection-canvas" class="detection-canvas-overlay"></canvas>
+              </div>
+              <div class="scan-laser" id="flow-scan-laser"></div>
+              <div class="preview-top-bar">
+                <div class="scan-badge" id="flow-scan-badge">🔬 AI Vision Scanning...</div>
+                <div class="preview-actions-group">
+                  <button type="button" class="btn-hotspot-toggle active" id="btn-toggle-hotspots" title="Toggle Detected Lesions">🎯 Colour Zones</button>
+                  <button type="button" class="btn-remove-img" id="btn-flow-remove-img" title="Remove image">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant AI Vision Image Identification Card -->
+          <div class="ai-vision-card" id="flow-vision-card" style="display:none;">
+            <!-- Populated dynamically by PlantVisionEngine -->
+          </div>
+
+          <!-- Quick Samples Palette -->
+          <div class="sample-leaves-card">
+            <div class="sample-leaves-title">Choose a sample leaf</div>
+            <div class="sample-leaves-grid">
+              <button type="button" class="sample-leaf-pill" data-sample="potato-blight">
+                <span class="sample-leaf-icon">🥔</span>
+                <div class="sample-leaf-info"><strong>Potato Late Blight</strong><small>Phytophthora infestans</small></div>
+              </button>
+              <button type="button" class="sample-leaf-pill" data-sample="tomato-blight">
+                <span class="sample-leaf-icon">🍅</span>
+                <div class="sample-leaf-info"><strong>Tomato Early Blight</strong><small>Alternaria solani</small></div>
+              </button>
+              <button type="button" class="sample-leaf-pill" data-sample="apple-scab">
+                <span class="sample-leaf-icon">🍎</span>
+                <div class="sample-leaf-info"><strong>Apple Scab</strong><small>Venturia inaequalis</small></div>
+              </button>
+              <button type="button" class="sample-leaf-pill" data-sample="tomato-healthy">
+                <span class="sample-leaf-icon">🍃</span>
+                <div class="sample-leaf-info"><strong>Healthy Tomato</strong><small>PlantVillage leaf</small></div>
+              </button>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group" style="margin-top:1rem;">
+              <label class="form-label" for="flow-notes">Observed Symptoms / Farmer Notes (Optional)</label>
+              <input class="form-input" id="flow-notes" type="text" placeholder="e.g. Started 3 days after sudden rainfall, spreading rapidly on lower leaves" value="" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="flow-submit-wrap">
+        <button type="button" class="btn btn-primary btn-lg btn-full pulse-glow" id="btn-flow-execute">
+          Analyze crop ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Pipeline Progress Card (Active during processing) -->
+    <div class="pipeline-card" id="flow-pipeline-card" style="display:none;">
+      <div class="pipeline-header">
+        <div class="pipeline-spinner"></div>
+        <div>
+          <h3 class="pipeline-title">Executing End-to-End Agri Intelligence Pipeline</h3>
+          <p class="pipeline-sub" id="pipeline-status-text">Querying Open-Meteo & Agmarknet endpoints...</p>
+        </div>
+      </div>
+      <div class="pipeline-steps">
+        <div class="p-step active" id="ps-1">
+          <div class="ps-icon">📍</div>
+          <div class="ps-details">
+            <span class="ps-label">1. Farm Location & Crop Profile</span>
+            <span class="ps-val" id="ps-val-loc">Configured</span>
+          </div>
+          <div class="ps-status" id="ps-status-loc">✅</div>
+        </div>
+        <div class="p-step" id="ps-2">
+          <div class="ps-icon">📸</div>
+          <div class="ps-details">
+            <span class="ps-label">2. Plant Photo Scan & Symptom Extraction</span>
+            <span class="ps-val" id="ps-val-img">Scanning leaf tissues...</span>
+          </div>
+          <div class="ps-status" id="ps-status-img">⏳</div>
+        </div>
+        <div class="p-step" id="ps-3">
+          <div class="ps-icon">🌦️</div>
+          <div class="ps-details">
+            <span class="ps-label">3. Live Micro-Climate & Weather Analysis</span>
+            <span class="ps-val" id="ps-val-weather">Fetching hyper-local temperature, humidity & rainfall...</span>
+          </div>
+          <div class="ps-status" id="ps-status-weather">⏳</div>
+        </div>
+        <div class="p-step" id="ps-4">
+          <div class="ps-icon">📊</div>
+          <div class="ps-details">
+            <span class="ps-label">4. APMC Mandi Market Price Benchmark</span>
+            <span class="ps-val" id="ps-val-mandi">Checking regional Mandi rates & arrivals...</span>
+          </div>
+          <div class="ps-status" id="ps-status-mandi">⏳</div>
+        </div>
+        <div class="p-step" id="ps-5">
+          <div class="ps-icon">🧠</div>
+          <div class="ps-details">
+            <span class="ps-label">5. Multimodal AI Diagnostic Reasoning</span>
+            <span class="ps-val" id="ps-val-ai">Synthesizing final smart decision...</span>
+          </div>
+          <div class="ps-status" id="ps-status-ai">⏳</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Smart Decision Result Section -->
+    <div class="flow-result-card" id="flow-result-section" style="display:none;">
+      <!-- Populated dynamically by app.js -->
+    </div>
+  </section>
+
+  <!-- ─────────────────────── DISEASE DETECTOR PANEL ─────────────────────── -->
+  <section class="panel" id="panel-disease" aria-label="Disease Detector">
+    <h1 class="section-title">Disease detector <span class="section-badge">AI Powered</span></h1>
+
+    <!-- Direct Visual Scan Card in Disease Detector -->
+    <div class="form-card disease-camera-card">
+      <div class="disease-cam-header">
+        <div>
+          <h2 class="form-card-title">Scan a leaf photo</h2>
+          <span class="sub-hint">Use a close-up of one leaf. Confirm the crop and symptoms with a local specialist.</span>
+        </div>
+        <div class="disease-cam-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-disease-camera-open">Open camera</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-disease-browse-file">Upload image</button>
+          <input type="file" id="disease-file-input" accept="image/*" class="file-hidden-input" />
+        </div>
+      </div>
+      <div class="disease-vision-result" id="disease-vision-result" style="display:none;">
+        <!-- Populated on upload by PlantVisionEngine -->
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2 class="form-card-title">Describe symptoms manually</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="d-crop">Crop Type</label>
+          <select class="form-select" id="d-crop" required>
+            <option value="">-- Select Crop --</option>
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="d-stage">Crop Stage</label>
+          <select class="form-select" id="d-stage">
+            <option value="seedling">Seedling</option>
+            <option value="vegetative">Vegetative Growth</option>
+            <option value="flowering">Flowering</option>
+            <option value="fruiting">Fruiting / Maturity</option>
+            <option value="harvest">Near Harvest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="d-symptom-type">Primary Symptom</label>
+          <select class="form-select" id="d-symptom-type">
+            <option value="">-- Select Symptom --</option>
+            <option value="yellow-leaves">Yellow / Pale Leaves (Peelapan)</option>
+            <option value="brown-spots">Brown / Dark Spots on Leaves</option>
+            <option value="white-powder">White Powdery Coating</option>
+            <option value="leaf-curl">Curling / Deformed Leaves</option>
+            <option value="stem-rot">Stem Rotting / Wilting</option>
+            <option value="holes">Holes / Eaten Leaves (Insects)</option>
+            <option value="stunted">Stunted Growth / No Growth</option>
+            <option value="spots-ring">Ring-shaped Spots</option>
+            <option value="red-rust">Orange / Rust colored spots</option>
+            <option value="wet-rot">Wet / Slimy Rot</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="d-affected">Area Affected (%)</label>
+          <select class="form-select" id="d-affected">
+            <option value="5">Less than 5% (Few plants)</option>
+            <option value="15">5–25% (Some plants)</option>
+            <option value="50">25–50% (Half the field)</option>
+            <option value="75">50–75% (Most of field)</option>
+            <option value="90">Over 75% (Severe)</option>
+          </select>
+        </div>
+        <div class="form-group fg-full">
+          <label class="form-label" for="d-description">Describe What You See (Optional)</label>
+          <textarea class="form-textarea" id="d-description" placeholder="Example: Yellow patches on lower leaves, some leaves turning brown at the tips, white fluffy growth underneath leaves, stalk is soft and black near the base…"></textarea>
+          <span class="form-hint">More detail = better diagnosis. Describe colour, location on plant, smell, insect presence etc.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="d-weather-cond">Recent Weather</label>
+          <select class="form-select" id="d-weather-cond">
+            <option value="humid">Humid / Rainy (>70% humidity)</option>
+            <option value="dry">Dry / Hot (Low rainfall)</option>
+            <option value="cool">Cool and Wet</option>
+            <option value="normal">Normal Season</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="d-spread">Spread Pattern</label>
+          <select class="form-select" id="d-spread">
+            <option value="random">Random plants scattered</option>
+            <option value="patch">Patches / Clusters</option>
+            <option value="edge">Field edges first</option>
+            <option value="all">Entire field evenly</option>
+            <option value="single">Single plant</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="disease-analyze-btn" aria-label="Analyze disease symptoms">
+        🔬 Analyze Crop Symptoms
+      </button>
+    </div>
+
+    <!-- Disease Results -->
+    <div class="result-container" id="disease-results" aria-live="polite">
+      <div class="urgency-bar" id="d-urgency-bar">
+        <span class="urgency-icon" id="d-urgency-icon">⚠️</span>
+        <span id="d-urgency-text">Urgency Level: Medium — Act within 3-5 days</span>
+      </div>
+      <h2 class="section-title">📋 Diagnosis Report</h2>
+      <div class="disease-cards" id="disease-cards-container"></div>
+      <div class="tips-box" id="disease-cost-tips">
+        <div class="tips-title">💰 Cost-Saving Advice</div>
+        <ul class="tips-ul" id="disease-tips-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── WEATHER ADVISOR PANEL ─────────────────────── -->
+  <section class="panel" id="panel-weather" aria-label="Weather Advisor">
+    <h1 class="section-title">Weather advisor <span class="section-badge">5-Day Forecast</span></h1>
+
+    <div class="form-card">
+      <h2 class="form-card-title" id="weather-location">🌡️ Enter Weather Data for Your Area</h2>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label class="form-label" for="w-crop">Crop</label>
+          <select class="form-select" id="w-crop">
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="w-stage">Crop Stage</label>
+          <select class="form-select" id="w-stage">
+            <option value="seedling">Seedling</option>
+            <option value="vegetative">Vegetative</option>
+            <option value="flowering">Flowering</option>
+            <option value="fruiting">Fruiting / Grain Fill</option>
+            <option value="harvest">Near Harvest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="w-temp">Temperature (°C)</label>
+          <input class="form-input" id="w-temp" type="number" step="any" min="-50" max="60" placeholder="e.g. 32" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="w-rain">Rainfall (mm) Last 7 Days</label>
+          <input class="form-input" id="w-rain" type="number" step="any" min="0" placeholder="e.g. 45" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="w-humidity">Humidity (%)</label>
+          <input class="form-input" id="w-humidity" type="number" step="any" min="0" max="100" placeholder="e.g. 78" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="w-forecast">Expected Next 5 Days</label>
+          <select class="form-select" id="w-forecast">
+            <option value="rainy">Rainy / Cloudy</option>
+            <option value="sunny">Sunny / Hot</option>
+            <option value="mixed">Mixed (Some rain)</option>
+            <option value="cool">Cool and Dry</option>
+            <option value="very-hot">Extreme Heat (>40°C)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="weather-analyze-btn">
+        ⛅ Get Farming Advice for Next 5 Days
+      </button>
+    </div>
+
+    <div class="result-container" id="weather-results" aria-live="polite">
+      <h2 class="section-title">📅 5-Day Forecast & Actions</h2>
+      <div class="weather-forecast-row" id="weather-forecast-row"></div>
+
+      <div class="dash-grid" style="margin-bottom:24px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">✅ Recommended Actions</span>
+          </div>
+          <div id="weather-action-list" class="weather-actions"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚠️ Risk Alerts</span>
+          </div>
+          <div class="risk-cards" id="weather-risk-cards"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🕐 Best Timing for Farm Activities</span>
+        </div>
+        <div id="weather-timing-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── MARKET ANALYST PANEL ─────────────────────── -->
+  <section class="panel" id="panel-market" aria-label="Market Analyst">
+    <h1 class="section-title">Mandi prices <span class="section-badge">Agmarknet</span></h1>
+
+    <div class="form-card">
+      <h2 class="form-card-title">Crop and market details</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="m-crop">Crop Type</label>
+          <select class="form-select" id="m-crop">
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-state">State / Mandi Region</label>
+          <select class="form-select" id="m-state">
+            <option value="UP">Uttar Pradesh</option>
+            <option value="MP">Madhya Pradesh</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="AP">Andhra Pradesh</option>
+            <option value="Karnataka">Karnataka</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-price">Current Price You're Getting (₹/Quintal)</label>
+          <input class="form-input" id="m-price" type="number" min="0.01" step="any" placeholder="e.g. 2100" />
+          <span class="form-hint">Leave blank if unknown</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-qty">Quantity Available (Quintals)</label>
+          <input class="form-input" id="m-qty" type="number" min="0.01" step="any" placeholder="e.g. 50" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-season">Current Season</label>
+          <select class="form-select" id="m-season">
+            <option value="kharif">Kharif (Jul-Nov)</option>
+            <option value="rabi">Rabi (Nov-Apr)</option>
+            <option value="zaid">Zaid (Apr-Jun)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="m-storage">Storage Available?</label>
+          <select class="form-select" id="m-storage">
+            <option value="yes">Yes — I have storage</option>
+            <option value="no">No — Need to sell immediately</option>
+            <option value="govt">Government warehouse nearby</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="market-analyze-btn">
+        📊 Analyze Market & Get Recommendation
+      </button>
+    </div>
+
+    <div class="result-container" id="market-results" aria-live="polite">
+      <div class="rec-box sell" id="market-rec-box">
+        <div class="rec-eyebrow" id="market-rec-eyebrow">Market Recommendation</div>
+        <div class="rec-action-word" id="market-rec-word">SELL NOW</div>
+        <div class="rec-reason" id="market-rec-reason">Loading analysis…</div>
+      </div>
+
+      <div class="price-range" id="market-price-range">
+        <div class="pr-item min"><div class="pr-label">Minimum</div><div class="pr-value" id="price-min">₹--</div></div>
+        <div class="pr-item expected"><div class="pr-label">Average Modal</div><div class="pr-value" id="price-expected">₹--</div></div>
+        <div class="pr-item max"><div class="pr-label">Maximum</div><div class="pr-value" id="price-max">₹--</div></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📉 Price Trend (7 Days)</span>
+          </div>
+          <div class="chart-box">
+            <div class="chart-label" id="chart-label-txt">Daily Average Price ₹/Quintal</div>
+            <svg id="price-svg" viewBox="0 0 600 160" preserveAspectRatio="none" aria-label="Price trend chart" role="img"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🏪 State Mandi Prices (₹/Quintal)</span>
+          </div>
+          <div style="overflow-x:auto;max-height:400px"><table class="mandi-tbl" aria-label="Mandi prices table">
+            <thead>
+              <tr>
+                <th>Mandi</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Modal</th>
+                <th>Variety</th>
+              </tr>
+            </thead>
+            <tbody id="mandi-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="tips-box">
+        <div class="tips-title">🏆 Strategy to Maximize Profit</div>
+        <ul class="tips-ul" id="market-strategy-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── FERTILIZER PLANNER PANEL ─────────────────────── -->
+  <section class="panel" id="panel-fertilizer" aria-label="Fertilizer Planner">
+    <h1 class="section-title">Fertilizer planner <span class="section-badge">NPK Expert</span></h1>
+
+    <div class="form-card">
+      <h2 class="form-card-title">Crop and soil details</h2>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label class="form-label" for="f-crop">Crop</label>
+          <select class="form-select" id="f-crop">
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-soil">Soil Type</label>
+          <select class="form-select" id="f-soil">
+            <option value="loamy">Loamy (Domat)</option>
+            <option value="clay">Clay / Black Cotton</option>
+            <option value="sandy">Sandy (Baluwa)</option>
+            <option value="red">Red Laterite</option>
+            <option value="alluvial">Alluvial (Jalod)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-stage">Growth Stage</label>
+          <select class="form-select" id="f-stage">
+            <option value="seedling">Land Preparation / Seedling</option>
+            <option value="vegetative">Vegetative (Active Growth)</option>
+            <option value="flowering">Flowering / Bud Stage</option>
+            <option value="fruiting">Fruiting / Grain Fill</option>
+            <option value="harvest">Pre-Harvest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-acres">Farm Area (Acres)</label>
+          <input class="form-input" id="f-acres" type="number" min="0.25" step="0.25" placeholder="e.g. 2" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-prev-crop">Previous Crop (if any)</label>
+          <select class="form-select" id="f-prev-crop">
+            <option value="none">None / First Season</option>
+            <option value="legume">Legume (Dal / Chana)</option>
+            <option value="cereal">Cereal (Rice / Wheat)</option>
+            <option value="vegetable">Vegetable</option>
+            <option value="sugarcane">Sugarcane</option>
+            <option value="cotton">Cotton</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-irrigation">Irrigation Type</label>
+          <select class="form-select" id="f-irrigation">
+            <option value="canal">Canal Irrigation</option>
+            <option value="drip">Drip / Sprinkler</option>
+            <option value="rain">Rainfed only</option>
+            <option value="tube">Tube well / Borewell</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="fertilizer-analyze-btn">
+        🧬 Generate Fertilizer Plan
+      </button>
+    </div>
+
+    <div class="result-container" id="fertilizer-results" aria-live="polite">
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🧪 Estimated NPK</span>
+            <span class="tag tag-blue" id="f-area-badge">Per Acre</span>
+          </div>
+          <div class="npk-chart" id="npk-chart">
+            <div class="npk-row">
+              <span class="npk-lbl"><span class="npk-dot N"></span>Nitrogen (N)</span>
+              <div class="npk-track"><div class="npk-fill N" id="npk-n-fill"></div></div>
+              <span class="npk-val" id="npk-n-val">--</span>
+            </div>
+            <div class="npk-row">
+              <span class="npk-lbl"><span class="npk-dot P"></span>Phosphorus (P)</span>
+              <div class="npk-track"><div class="npk-fill P" id="npk-p-fill"></div></div>
+              <span class="npk-val" id="npk-p-val">--</span>
+            </div>
+            <div class="npk-row">
+              <span class="npk-lbl"><span class="npk-dot K"></span>Potassium (K)</span>
+              <div class="npk-track"><div class="npk-fill K" id="npk-k-fill"></div></div>
+              <span class="npk-val" id="npk-k-val">--</span>
+            </div>
+          </div>
+          <div id="npk-warning" class="urgency-bar" style="display:none;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🗓️ Application Schedule</span>
+          </div>
+          <div class="schedule-list" id="schedule-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💊 Fertilizer Estimates · Verify with a soil test</span>
+        </div>
+        <div id="fert-recommendations"></div>
+      </div>
+
+      <div class="tips-box">
+        <div class="tips-title">🌿 Organic Alternatives & Cost-Saving</div>
+        <ul class="tips-ul" id="fert-organic-tips"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────── ABOUT PANEL ─────────────────────── -->
+  <section class="panel" id="panel-about" aria-label="About AgriAI">
+
+    <!-- Hero Banner -->
+    <div class="about-hero">
+      <div class="about-hero-content">
+        <div class="about-hero-badge">🌾 Agricultural Intelligence</div>
+        <h1 class="about-hero-title">AgriAI Intelligence System</h1>
+        <p class="about-hero-tagline">Check leaf health, plan field work and compare prices from Indian mandis. Leaf analysis runs locally. Weather and prices need an internet connection.</p>
+        <div class="about-hero-chips">
+          <span class="about-chip about-chip-green">177 model labels</span>
+          <span class="about-chip about-chip-blue">🌐 10+ Regional Languages</span>
+          <span class="about-chip about-chip-amber">Local inference</span>
+          <span class="about-chip about-chip-purple">Leaf scans</span>
+        </div>
+      </div>
+      <div class="about-hero-visual" aria-hidden="true">
+        <div class="about-globe-ring">
+          <div class="about-globe-icon">🌾</div>
+          <div class="about-orbit about-orbit-1"><span>🦠</span></div>
+          <div class="about-orbit about-orbit-2"><span>🌦️</span></div>
+          <div class="about-orbit about-orbit-3"><span>📈</span></div>
+          <div class="about-orbit about-orbit-4"><span>🧠</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Creator Card -->
+    <div class="about-creator-card">
+      <div class="about-creator-avatar" aria-hidden="true">👨‍💻</div>
+      <div class="about-creator-info">
+        <div class="about-creator-tag">Local edition by</div>
+        <h2 class="about-creator-name">Aman Vishwakarma</h2>
+        <p class="about-creator-bio">
+          Aman Vishwakarma is a full-stack developer and AI enthusiast focused on practical tools for Indian farmers.
+          AgriAI v1 helps farmers check crop health, plan around the weather and compare mandi prices in one place.
+        </p>
+        <div class="about-creator-links">
+          <span class="about-creator-badge">🚀 AgriAI v1</span>
+          <span class="about-creator-badge">📅 2026</span>
+          <span class="about-creator-badge">🇮🇳 Made in India</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="about-stats-row">
+      <div class="about-stat-card">
+        <div class="about-stat-number">36</div>
+        <div class="about-stat-label">Plants in vision model</div>
+      </div>
+      <div class="about-stat-card">
+        <div class="about-stat-number">10+</div>
+        <div class="about-stat-label">Regional Languages</div>
+      </div>
+      <div class="about-stat-card">
+        <div class="about-stat-number">6</div>
+        <div class="about-stat-label">Farm tools</div>
+      </div>
+      <div class="about-stat-card">
+        <div class="about-stat-number">5</div>
+        <div class="about-stat-label">Pipeline Steps</div>
+      </div>
+      <div class="about-stat-card">
+        <div class="about-stat-number">0₹</div>
+        <div class="about-stat-label">Cost to Farmers</div>
+      </div>
+    </div>
+
+    <!-- Two column: About App + Technology -->
+    <div class="about-two-col">
+
+      <!-- About the App -->
+      <div class="about-section-card">
+        <div class="about-section-icon" aria-hidden="true">🌱</div>
+        <h2 class="about-section-title">About the App</h2>
+        <p class="about-section-para">
+          <strong>AgriAI Intelligence System</strong> is a comprehensive, AI-powered smart agriculture platform designed specifically for Indian farmers. It delivers hyper-local, crop-specific, and season-aware advisory in real time — supporting discussions with local agronomists.
+        </p>
+        <p class="about-section-para">
+          The platform covers every step of the farming journey: from disease detection using your phone camera, to weather-based field action planning, live APMC mandi price intelligence, customized fertilizer dosing, and a single-click 5-step AI decision pipeline.
+        </p>
+        <ul class="about-feature-list">
+          <li>🦠 <strong>Disease Detector</strong> — AgriVision classifies a single leaf across 177 plant and condition labels. Confirm findings with a local specialist.</li>
+          <li>🌦️ <strong>Weather Advisor</strong> — Current conditions and a five-day forecast from Open-Meteo for the farm location.</li>
+          <li>📈 <strong>Mandi prices</strong> — Latest reported mandi prices, regional averages and your offer compared with dated quotes.</li>
+          <li>🌱 <strong>Fertilizer Planner</strong> — Soil-type-adjusted NPK dosing, organic alternatives, government scheme linkages, and cost calculators.</li>
+          <li>🧠 <strong>Smart Decision Engine</strong> — All-in-one assessment combining soil, stage, weather, and market signals into actionable verdicts.</li>
+          <li>🌾 <strong>End-to-End AI Flow</strong> — Leaf classification, local forecast and market reports in one printable summary.</li>
+          <li>🎙️ <strong>Kisan Vaani</strong> — Voice prompts in 13 languages and dialects with live weather and mandi lookups.</li>
+        </ul>
+      </div>
+
+      <!-- Technology Stack -->
+      <div class="about-section-card">
+        <div class="about-section-icon" aria-hidden="true">⚙️</div>
+        <h2 class="about-section-title">Technology Stack</h2>
+        <div class="about-tech-grid">
+          <div class="about-tech-item">
+            <span class="about-tech-icon">🌐</span>
+            <div>
+              <div class="about-tech-name">HTML5 / CSS3 / JavaScript</div>
+              <div class="about-tech-desc">Web interface with local fonts and illustrations</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">🧠</span>
+            <div>
+              <div class="about-tech-name">On-Device AI Engine</div>
+              <div class="about-tech-desc">Local ONNX inference with a Node.js and Python server</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">📷</span>
+            <div>
+              <div class="about-tech-name">Plant Vision Engine</div>
+              <div class="about-tech-desc">AgriVision ConvNeXt · 177 labels · research and education</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">🌦️</span>
+            <div>
+              <div class="about-tech-name">Open-Meteo API</div>
+              <div class="about-tech-desc">Live temperature, humidity, wind, and rainfall data</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">📊</span>
+            <div>
+              <div class="about-tech-name">APMC Mandi Intelligence</div>
+              <div class="about-tech-desc">Agmarknet via data.gov.in and India API · GODL India</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">🎙️</span>
+            <div>
+              <div class="about-tech-name">Web Speech API</div>
+              <div class="about-tech-desc">Browser-native speech synthesis in 10+ regional Indian languages</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">📱</span>
+            <div>
+              <div class="about-tech-name">Progressive Web App</div>
+              <div class="about-tech-desc">Responsive design for mobile, tablet, and desktop farmers</div>
+            </div>
+          </div>
+          <div class="about-tech-item">
+            <span class="about-tech-icon">🚀</span>
+            <div>
+              <div class="about-tech-name">Local Server</div>
+              <div class="about-tech-desc">Node.js feeds and Python inference on this computer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Use -->
+    <div class="about-howto-card">
+      <div class="about-section-icon" aria-hidden="true">📖</div>
+      <h2 class="about-section-title">How to Use AgriAI</h2>
+      <div class="about-howto-grid">
+        <div class="about-howto-step">
+          <div class="about-howto-num">1</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Set Your Farm Profile</div>
+            <div class="about-howto-desc">Go to <strong>My farm</strong>, click <em>Edit Profile</em>, and enter your name, state, district, primary crop, growth stage, and soil type. This pre-fills all AI tools automatically.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">2</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Detect Crop Disease</div>
+            <div class="about-howto-desc">Open <strong>Disease Detector</strong>, select your crop, pick the symptom type, describe what you see, and click Analyze. Upload a leaf photo or use your camera for visual AI scanning.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">3</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Check Weather Advisory</div>
+            <div class="about-howto-desc">Open <strong>Weather Advisor</strong>, check your farm location and adjust readings if needed. Get five days of forecasts, planning tips, and alerts.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">4</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Check Mandi Prices</div>
+            <div class="about-howto-desc">Open <strong>Mandi prices</strong>, select your crop, state, season, and storage situation. Compare dated mandi prices, reported ranges, and your own offer per quintal.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">5</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Plan Fertilizers</div>
+            <div class="about-howto-desc">Open <strong>Fertilizer Planner</strong>, choose your crop, soil type, and growth stage. Get soil-adjusted NPK doses, organic alternatives, and government subsidy information.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">6</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Run the AI Pipeline</div>
+            <div class="about-howto-desc">Open <strong>Crop analysis</strong>, select your crop and location, upload a leaf photo or choose a sample, and click Analyze crop. In 5 steps, get a full AI-generated farm report.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">7</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Use Voice in Your Language</div>
+            <div class="about-howto-desc">Click the <strong>Kisan Vaani</strong> button (top-right or mobile header). Select your language — Assamese, Bengali, Hindi, Bhojpuri, Maithili, and more — and receive spoken agricultural advice.</div>
+          </div>
+        </div>
+        <div class="about-howto-step">
+          <div class="about-howto-num">8</div>
+          <div class="about-howto-content">
+            <div class="about-howto-title">Smart Decision Engine</div>
+            <div class="about-howto-desc">Open <strong>Smart Decision</strong> and fill the complete farm situation form — crop, stage, weather, market, soil health, and budget. Get a unified verdict with prioritized actions.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <div class="about-footer-note">
+      <span class="about-footer-icon">💚</span>
+      <div>
+        <strong>Built with care for Indian farmers.</strong>
+        AgriAI is completely free to use. No login required. Photos stay on this computer. Weather and mandi lookups use external services.
+        <br/><span class="about-footer-meta">© 2026 Aman Vishwakarma · AgriAI v1 · Local edition · India 🇮🇳</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─────────────────────── DECISION ENGINE PANEL ─────────────────────── -->
+  <section class="panel" id="panel-decision" aria-label="Smart Decision Engine">
+    <h1 class="section-title">Smart decisions <span class="section-badge">All-in-One</span></h1>
+
+    <div class="form-card">
+      <h2 class="form-card-title">Farm assessment</h2>
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label class="form-label" for="de-crop">Crop</label>
+          <select class="form-select" id="de-crop">
+            <optgroup label="🌾 Cereals & Millets (अनाज और मोटे अनाज)">
+              <option value="rice">Rice / Paddy (Dhan / धान)</option>
+              <option value="wheat">Wheat (Gehun / गेहूँ)</option>
+              <option value="maize">Maize / Corn (Makka / मक्का)</option>
+              <option value="bajra">Pearl Millet (Bajra / बाजरा)</option>
+              <option value="jowar">Sorghum (Jowar / ज्वार)</option>
+              <option value="ragi">Finger Millet (Ragi / रागी)</option>
+              <option value="barley">Barley (Jau / जौ)</option>
+            </optgroup>
+            <optgroup label="🫘 Pulses & Legumes (दलहन / दालें)">
+              <option value="chana">Chickpea / Gram (Chana / चना)</option>
+              <option value="arhar">Pigeon Pea / Tur (Arhar / अरहर)</option>
+              <option value="moong">Green Gram (Moong / मूंग)</option>
+              <option value="urad">Black Gram (Urad / उड़द)</option>
+              <option value="masoor">Lentil (Masoor / मसूर)</option>
+              <option value="soybean">Soybean (Soya / सोयाबीन)</option>
+              <option value="pea">Field Pea (Matar / मटर)</option>
+            </optgroup>
+            <optgroup label="🌻 Oilseeds (तिलहन)">
+              <option value="mustard">Mustard / Rapeseed (Sarson / सरसों)</option>
+              <option value="groundnut">Groundnut / Peanut (Moongphali / मूंगफली)</option>
+              <option value="sunflower">Sunflower (Surajmukhi / सूरजमुखी)</option>
+              <option value="sesame">Sesame (Til / तिल)</option>
+            </optgroup>
+            <optgroup label="🌿 Commercial & Cash Crops (नकदी फसलें)">
+              <option value="cotton">Cotton (Kapas / कपास)</option>
+              <option value="sugarcane">Sugarcane (Ganna / गन्ना)</option>
+              <option value="jute">Jute (Patson / पटसन)</option>
+              <option value="tea">Tea (Chai / चाय)</option>
+              <option value="coffee">Coffee (कॉफ़ी)</option>
+              <option value="tobacco">Tobacco (Tambaku / तंबाकू)</option>
+            </optgroup>
+            <optgroup label="🥔 Vegetables & Spices (सब्जियां और मसाले)">
+              <option value="potato">Potato (Aloo / आलू)</option>
+              <option value="tomato">Tomato (Tamatar / टमाटर)</option>
+              <option value="onion">Onion (Pyaaz / प्याज)</option>
+              <option value="garlic">Garlic (Lahsun / लहसुन)</option>
+              <option value="chilli">Chilli / Pepper (Mirch / मिर्च)</option>
+              <option value="ginger">Ginger (Adrak / अदरक)</option>
+              <option value="turmeric">Turmeric (Haldi / हल्दी)</option>
+              <option value="brinjal">Brinjal / Eggplant (Baingan / बैंगन)</option>
+              <option value="okra">Okra / Ladyfinger (Bhindi / भिंडी)</option>
+              <option value="cauliflower">Cauliflower (Phool Gobhi / फूलगोभी)</option>
+              <option value="cabbage">Cabbage (Patta Gobhi / पत्तागोभी)</option>
+            </optgroup>
+            <optgroup label="🍎 Fruits & Plantation (फल और बागवानी)">
+              <option value="mango">Mango (Aam / आम)</option>
+              <option value="banana">Banana (Kela / केला)</option>
+              <option value="guava">Guava (Amrood / अमरूद)</option>
+              <option value="pomegranate">Pomegranate (Anar / अनार)</option>
+              <option value="papaya">Papaya (Papita / पपीता)</option>
+              <option value="apple">Apple (Seb / सेब)</option>
+              <option value="citrus">Citrus / Lemon (Nimbu / नींबू)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-stage">Crop Stage</label>
+          <select class="form-select" id="de-stage">
+            <option value="seedling">Seedling</option>
+            <option value="vegetative">Vegetative</option>
+            <option value="flowering">Flowering</option>
+            <option value="fruiting">Fruiting / Grain Fill</option>
+            <option value="harvest">Ready to Harvest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-health">Crop Health (visual)</label>
+          <select class="form-select" id="de-health">
+            <option value="excellent">Excellent — No issues</option>
+            <option value="good">Good — Minor issues</option>
+            <option value="average">Average — Some disease/stress</option>
+            <option value="poor">Poor — Severe damage</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-temp">Temperature (°C)</label>
+          <input class="form-input" id="de-temp" type="number" placeholder="e.g. 30" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-rain">Recent Rainfall (mm)</label>
+          <input class="form-input" id="de-rain" type="number" placeholder="e.g. 60" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-humidity">Humidity (%)</label>
+          <input class="form-input" id="de-humidity" type="number" placeholder="e.g. 75" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-market">Market Situation</label>
+          <select class="form-select" id="de-market">
+            <option value="high">Prices High — Good time to sell</option>
+            <option value="normal">Prices Normal</option>
+            <option value="low">Prices Low — Consider holding</option>
+            <option value="rising">Prices Rising</option>
+            <option value="falling">Prices Falling</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-soil-health">Soil Health</label>
+          <select class="form-select" id="de-soil-health">
+            <option value="good">Good — Fertilized this season</option>
+            <option value="average">Average — Some deficiency</option>
+            <option value="poor">Poor — Needs immediate attention</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="de-budget">Budget Available</label>
+          <select class="form-select" id="de-budget">
+            <option value="high">Good budget (₹5000+)</option>
+            <option value="medium">Medium budget (₹2000-5000)</option>
+            <option value="low">Tight budget (&lt;₹2000)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="decision-analyze-btn">
+        🎯 Generate Smart Decision
+      </button>
+    </div>
+
+    <div class="result-container" id="decision-results" aria-live="polite">
+      <!-- Situation Summary -->
+      <h2 class="section-title">📊 Situation Analysis</h2>
+      <div class="situation-summary" id="de-situation-cards"></div>
+
+      <!-- Score -->
+      <div class="card" style="margin-bottom:24px; text-align:center;">
+        <div class="score-circle-wrap">
+          <div class="score-ring">
+            <svg viewBox="0 0 140 140" width="140" height="140">
+              <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+              <circle id="score-ring-circle" cx="70" cy="70" r="60" fill="none"
+                stroke="url(#scoreGrad)" stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="377" stroke-dashoffset="377"
+                style="transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1)"/>
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#22c55e"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="score-ring-val" id="de-score-val">--</div>
+          </div>
+          <div class="score-label">Farmer Profit Score</div>
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;" id="de-score-desc">Higher is better (max 100)</div>
+        </div>
+      </div>
+
+      <!-- Risk Highlight -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <span class="card-title">🚨 Biggest Current Risk</span>
+        </div>
+        <div class="risk-cards" id="de-risk-list"></div>
+      </div>
+
+      <!-- Big Action -->
+      <div class="big-action" id="de-big-action">
+        <div class="ba-eyebrow">🎯 Best Immediate Action</div>
+        <div class="ba-headline" id="de-action-headline">Loading recommendation…</div>
+        <div class="ba-steps" id="de-action-steps"></div>
+      </div>
+
+      <!-- Expected Outcome -->
+      <div class="outcome-box">
+        <div class="ob-title">📈 Expected Outcome</div>
+        <div class="ob-text" id="de-outcome"></div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /.main-content -->
+<footer class="end-sheet"><strong>AgriAI</strong><button data-scroll="my-farm">My farm</button><button data-scroll="tools">Tools</button><button class="nav-item" data-target="dashboard">Back home ↑</button></footer>
+<!-- ═══════════════════════════ REGIONAL VOICE ASSISTANT MODAL ═══════════════════ -->
+<dialog id="voice-modal-overlay" aria-labelledby="voice-modal-title" aria-hidden="true">
+  <div class="voice-modal-box">
+    <header class="kv-head">
+      <h2 id="voice-modal-title"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 13v6m6-12v18M16 3v26M23 9v14m6-10v6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Kisan Vaani</h2>
+      <label class="kv-lang">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+        <select id="voice-language" aria-label="Language or dialect"></select>
+      </label>
+      <button id="btn-close-voice-modal" aria-label="Close voice assistant" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+    </header>
+    <div class="kv-body">
+      <section class="kv-stage" aria-label="Voice input">
+        <div class="kv-art" aria-hidden="true"></div>
+        <div id="voice-soundwaves">
+          <button id="btn-toggle-mic" aria-label="Toggle microphone recording" aria-pressed="false">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="3" width="14" height="23" rx="7" fill="currentColor"/><path d="M8 18v1a12 12 0 0 0 24 0v-1M20 31v6m-6 0h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+          </button>
+        </div>
+        <strong id="mic-hint-text">Tap to speak</strong>
+        <span id="voice-status-indicator" role="status"></span>
+      </section>
+      <form id="voice-question">
+        <input aria-label="Type your farming question" placeholder="Or type your question here…" maxlength="300" required>
+        <button aria-label="Ask question">Ask <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></button>
+      </form>
+      <div class="kv-queries">
+        <h3>Quick questions</h3>
+        <span id="kv-location"></span>
+      </div>
+      <div id="voice-prompt-pills"></div>
+      <div class="kv-transcript">
+        <span id="voice-transcript-text" role="status"></span>
+        <button id="btn-clear-transcript">Clear</button>
+      </div>
+      <section id="voice-response-card">
+        <div class="kv-reply">
+          <h3>AgriAI <span id="resp-lang-tag"></span></h3>
+          <div class="kv-controls">
+            <button id="btn-voice-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l11-7Z"/></svg>Listen</button>
+            <button id="btn-voice-stop"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h12v12H2Z"/></svg>Stop</button>
+            <select id="voice-rate-select" aria-label="Speech speed">
+              <option value="0.85">0.85×</option><option value="1.0" selected>1×</option><option value="1.15">1.15×</option>
+            </select>
+          </div>
+        </div>
+        <p id="voice-response-text" aria-live="polite"></p>
+        <div id="voice-audio-note" role="status"></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- ═══════════════════════════ LIVE CAMERA CAPTURE MODAL ═══════════════════════ -->
+<div class="modal-overlay camera-modal-overlay" id="camera-modal-overlay" style="display:none;" aria-hidden="true">
+  <div class="camera-modal-box" role="dialog" aria-labelledby="camera-modal-title" aria-modal="true">
+    <div class="camera-modal-header">
+      <div class="camera-title-group">
+        <span class="camera-badge">📸 AI Plant Vision</span>
+        <h2 class="camera-modal-title" id="camera-modal-title">Live Plant Leaf Camera</h2>
+        <span class="camera-modal-sub">Align the leaf inside the reticle guide in clear daylight</span>
+      </div>
+      <button class="modal-close" id="btn-close-camera-modal" aria-label="Close camera">✕</button>
+    </div>
+
+    <div class="camera-viewfinder-wrap">
+      <video id="camera-video-stream" autoplay playsinline muted></video>
+      <div class="camera-guide-reticle">
+        <div class="reticle-corner top-left"></div>
+        <div class="reticle-corner top-right"></div>
+        <div class="reticle-corner bottom-left"></div>
+        <div class="reticle-corner bottom-right"></div>
+        <div class="reticle-center-cross"></div>
+        <span class="reticle-hint">Center leaf inside framing box</span>
+      </div>
+      <div class="camera-scanning-line"></div>
+    </div>
+
+    <div class="camera-controls-bar">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-camera-switch" title="Switch Camera (Front/Back)">
+        🔄 Flip
+      </button>
+      <button type="button" class="btn-shutter-capture" id="btn-camera-shutter" title="Take Leaf Photo">
+        <span class="shutter-inner"></span>
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-camera-cancel">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="live.js"></script>
+<script src="app.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

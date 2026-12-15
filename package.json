@@ -1,0 +1,11 @@
+{
+  "name": "agriai-local",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "python tests/smoke.py"
+  },
+  "version": "1.0.0",
+  "author": "Aman Vishwakarma"
+}

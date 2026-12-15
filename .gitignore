@@ -1,0 +1,9 @@
+tests/screenshots/
+__pycache__/
+*.zip
+.publish-AgriAI/
+model/*.onnx
+.env
+.env.*
+.venv/
+node_modules/

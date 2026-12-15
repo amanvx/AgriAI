@@ -1,0 +1,70 @@
+"""Responsive checks for the studio navigation and layout."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+out = Path(__file__).parent / 'screenshots'
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome')
+    page = browser.new_page(reduced_motion='reduce')
+    page.set_default_timeout(5500)
+    errors = []
+    page.on('pageerror', lambda exc: errors.append(str(exc)))
+    page.goto('http://127.0.0.1:4173/')
+    page.evaluate('document.fonts.ready')
+    def shot(name):
+        page.wait_for_timeout(170)
+        page.screenshot(path=out / (name+'.png'),animations='disabled')
+    for w,h in [(1266,712),(1440,900),(768,1024),(390,844),(320,640)]:
+        page.set_viewport_size({'width':w,'height':h})
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+        shot('home'+str(w))
+        print(w,page.evaluate("""() => [...document.querySelectorAll('.line')].map(l =>
+           [l.clientWidth,l.scrollWidth,l.lastElementChild.getBoundingClientRect().right])"""))
+    page.set_viewport_size({'width':1266,'height':785})
+    page.click('#switch-theme')
+    page.reload()
+    expect(page.locator('html')).to_have_class('night')
+    shot('night')
+    page.click('#switch-theme')
+    page.keyboard.press('Control+k')
+    expect(page.locator('#finder')).to_be_visible()
+    shot('menu')
+    page.keyboard.type('weather')
+    page.keyboard.press('Enter')
+    expect(page.locator('#panel-weather')).to_be_visible()
+    shot('forecast')
+    page.click('#nav-dashboard')
+    page.locator('#tools').evaluate('e => e.scrollIntoView()')
+    shot('sheets')
+    page.locator('.sheet-weather').evaluate('e => e.scrollIntoView()')
+    shot('stack')
+    page.click('.sheet-flow .tab-label')
+    expect(page.locator('#panel-flow')).to_be_visible()
+    page.click('#nav-dashboard')
+    page.locator('#tools').evaluate('e => e.scrollIntoView()')
+    page.click('.sheet-flow button')
+    expect(page.locator('#panel-flow')).to_be_visible()
+    shot('analyze')
+    page.locator('.upload-dropzone').evaluate('e => e.scrollIntoView()')
+    shot('upload')
+    page.click('.links [data-scroll="my-farm"]')
+    shot('farm')
+    for w in [1280,390]:
+        page.set_viewport_size({'width':w,'height':800})
+        for name in ['flow','weather','market','disease','fertilizer','decision','about']:
+            page.click('#hamburger-btn')
+            page.click('#nav-'+name if name!='about' else '#sidebar [data-target="about"]')
+            shot(name+str(w))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (name,w)
+        page.click('#nav-dashboard')
+    page.click('#hamburger-btn')
+    page.click('#mobile-search')
+    expect(page.locator('#finder')).to_be_visible()
+    page.keyboard.press('Escape')
+    page.click('#btn-voice-assistant-orb')
+    shot('voice')
+    page.keyboard.press('Escape')
+    assert not errors, errors
+    browser.close()
+    print('PASS theme, tool search, folder navigation and modules')
