@@ -7,6 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+WEB = '--web' in sys.argv
 sys.stdout.reconfigure(encoding="utf-8")
 
 
@@ -22,7 +23,11 @@ def exercise(browser, url):
         print(error.stack, flush=True)
         errors.append(str(error))
     page.on("pageerror", report)
-    page.route("https://**", lambda route: route.abort())
+    if WEB:
+        page.on("console",lambda msg: print(msg.text[:240]) if msg.type=="error" else None)
+        page.on("request",lambda req: errors.append("unexpected photo upload") if "/api/vision" in req.url else None)
+    else:
+        page.route("https://**", lambda route: route.abort())
     page.route("https://api.bigdatacloud.net/**", lambda route: route.fulfill(
         json={"principalSubdivision": "Uttar Pradesh", "locality": "Varanasi"}))
     page.add_init_script("""
@@ -122,9 +127,12 @@ def exercise(browser, url):
     click("#btn-whatsapp-share")
     assert page.evaluate("window.printRequested && window.shareURL.startsWith('https://wa.me/?text=')")
     print("PASS simulated GPS, upload, four real leaf photos, live report, print and share handlers")
-    blank = page.request.post(url + "/api/vision", data=bytes(224*224*3),
-                              headers={"Content-Type":"application/octet-stream"})
-    assert blank.ok and blank.json()["label"] is None
+    if WEB:
+        assert page.evaluate("browserVision(new Uint8Array(224*224*3))")["label"] is None
+    else:
+        blank = page.request.post(url + "/api/vision", data=bytes(224*224*3),
+                                  headers={"Content-Type":"application/octet-stream"})
+        assert blank.ok and blank.json()["label"] is None
     print("PASS blank image rejected")
 
     page.route("**/api/weather?*", lambda route: route.abort())
@@ -150,7 +158,7 @@ def exercise(browser, url):
 
 
 if __name__ == "__main__":
-    server = subprocess.Popen(["node", "server.mjs"], cwd=ROOT, stdout=subprocess.PIPE,
+    server = subprocess.Popen(["node", "tests/preview.mjs" if WEB else "server.mjs"], cwd=ROOT, stdout=subprocess.PIPE,
                               text=True, env={**os.environ, "PORT": "0"})
     try:
         address = server.stdout.readline().strip()

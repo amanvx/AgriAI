@@ -7,3 +7,5 @@ model/*.onnx
 .env.*
 .venv/
 node_modules/
+dist/
+.vercel/

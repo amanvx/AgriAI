@@ -6,7 +6,15 @@ Check a leaf photo, see the five-day forecast and compare reported mandi prices 
 
 ![AgriAI dashboard with crop analysis and demo controls](docs/dashboard.png)
 
-## Quick start
+## Deploy on Vercel
+
+Import the repository with the root directory set to `./`. Choose **Other** as the Framework Preset. Leave command and output overrides off. [vercel.json](vercel.json) selects the preset, runs `npm run build` and serves `dist`. If an existing project uses Python, change its preset to **Other** and deploy the newest commit.
+
+The hosted build uses Node.js functions at `/api/weather` and `/api/mandi`. Leaf classification runs in a browser worker using ONNX Runtime Web. The first scan needs a modern browser, HTTPS and an internet connection to download the runtime and the 28 MB research model from Hugging Face. The worker checks the model checksum before inference. Leaf pixels stay on the device. The model host receives the download request. No Python service or API keys are required for this build.
+
+To test this version locally, run `npm ci`, then `npm run build` and `python tests/smoke.py --web` with the test dependencies below. The test starts a temporary server for the built assets and the same two functions.
+
+## Quick start for the local Python edition
 
 Install Git, Node.js 22 or newer and Python 3.12–3.14. Run these commands in a terminal. A Python virtual environment is recommended.
 
@@ -67,7 +75,7 @@ Use **Tools** to open a module directly or press **Ctrl+K** or **⌘K** to searc
 
 ## Data and privacy
 
-- **AgriVision** runs on CPU through `classify.py`. The browser sends a 224 by 224 RGB frame to the local Python process through Node.js. Photos are neither saved to disk by the app nor sent to a cloud model. The model combines a normal and a mirrored view, applies the supplied calibration and declines predictions below the model threshold. A basic detail check rejects blank inputs. The coloured overlays are pixel statistics.
+- **AgriVision** runs in the browser on Vercel. When started with `npm start`, the browser sends a 224 by 224 RGB frame to the local Python process through Node.js. Photos are neither saved to disk by the app nor sent to a cloud model. Both versions combine a normal and a mirrored view, apply the supplied calibration and decline predictions below the model threshold. A basic detail check rejects blank inputs. The coloured overlays are pixel statistics.
 - **Weather** uses [Open-Meteo](https://open-meteo.com/en/docs) and [its geocoder](https://open-meteo.com/en/docs/geocoding-api) with a ten-minute weather cache. District or place names and coordinates are used to fetch weather. Optional GPS uses BigDataCloud for the reverse lookup. State-only weather is regional. Specify a district for greater precision.
 - **Prices** come from [Agmarknet via data.gov.in](https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi) under the Government Open Data License – India, accessed through [India API](https://api.dharun.dev/docs/mandi). The service requests state, commodity and optionally date. Quotes are in rupees per quintal. The server caches them for 30 minutes. Markets may report late or skip days. The flow prefers the selected district when present, and identifies state summaries otherwise. The dashboard shows state averages. The report uses the latest reporting date found, with a three-day lookback for missing current records. A limited number of crop names use the corresponding traded variety, such as green chilli and fresh ginger. See `feeds.mjs` for the mapping.
 - **Other services** may receive data when you use speech recognition, location lookup or WhatsApp sharing. No message is sent automatically. Live feeds require internet access and may be temporarily unavailable.

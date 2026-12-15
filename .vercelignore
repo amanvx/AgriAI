@@ -1,0 +1,7 @@
+*.py
+requirements.txt
+tests/
+docs/
+*.zip
+.publish-AgriAI/
+model/*.onnx

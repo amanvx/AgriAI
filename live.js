@@ -269,6 +269,38 @@ const plants = {
   tobacco:['तम्बाकू','Nicotiana'], citrus:['नींबू','Citrus']
 };
 
+let visionWorker;
+let scanQueue = Promise.resolve();
+function browserVision(rgb) {
+  const task = scanQueue.then(() => new Promise((resolve, reject) => {
+    visionWorker ??= new Worker('/vision-worker.mjs', {type:'module'});
+    const fail = () => {
+      clearTimeout(timer);
+      visionWorker?.terminate();
+      visionWorker = null;
+      reject(new Error('Could not load the leaf model. Check your connection and use a current browser.'));
+    };
+    const timer = setTimeout(fail, 100000);
+    visionWorker.onerror = fail;
+    visionWorker.onmessage = ({data}) => {
+      clearTimeout(timer);
+      if (data.error) return fail();
+      resolve(data);
+    };
+    visionWorker.postMessage(rgb, [rgb.buffer]);
+  }));
+  scanQueue = task.catch(() => {});
+  return task;
+}
+
+async function inferLeaf(rgb) {
+  if (document.documentElement.dataset.vision === 'browser') return browserVision(rgb);
+  const response = await fetch('/api/vision',{method:'POST',headers:{'Content-Type':'application/octet-stream'},
+    body:rgb,signal:AbortSignal.timeout(35000)});
+  if (!response.ok) throw new Error('Local classifier unavailable. Check Python and ONNX Runtime, then retry.');
+  return response.json();
+}
+
 async function classifyLeaf(src) {
   const image = new Image();
   image.src = src;
@@ -284,10 +316,7 @@ async function classifyLeaf(src) {
   for (let i=0,j=0; i<pixels.length; i+=4) {
     rgb[j++] = pixels[i]; rgb[j++] = pixels[i+1]; rgb[j++] = pixels[i+2];
   }
-  const response = await fetch('/api/vision',{method:'POST',headers:{'Content-Type':'application/octet-stream'},
-    body:rgb,signal:AbortSignal.timeout(35000)});
-  if (!response.ok) throw new Error('Local classifier unavailable. Check Python and ONNX Runtime, then retry.');
-  const output = await response.json();
+  const output = await inferLeaf(rgb);
   if (!output.label) throw new Error(output.reason);
   const [plant, status] = output.label.split('__');
   const key = cropAliases[plant] || plant;
